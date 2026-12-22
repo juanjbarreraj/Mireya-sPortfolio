@@ -24,7 +24,7 @@ Netlify builds it automatically on every push (`netlify.toml`: build
 | Illustrations (full size / mosaic thumbnails) | `assets-src/img/work/` and `assets-src/img/work/thumbs/` |
 | Logo GIFs, name, dashed lines, favicon | `assets-src/img/brand/` |
 | Templates · styles · interactions | `build.mjs` · `src/styles.css` · `src/site.js` |
-| Motion (intro, curtain, scroll, hover) | `src/motion.css` · `src/motion.js` · libraries in `src/vendor/` |
+| Motion (intro, page-to-page curtain, page entrances, scroll, hover) | `src/motion.css` · `src/motion.js` · libraries in `src/vendor/` |
 | Home hero stand-in clips (until the demo reel exists) | `assets-src/media/hero/` |
 | Image optimizer (run locally after adding images) | `tools/optimize-images.mjs` → `.webp` files + `src/media.json` |
 
@@ -33,7 +33,7 @@ Netlify builds it automatically on every push (`netlify.toml`: build
 - `/en/` home: demo reel → orange band → illustration mosaic (click = viewer)
   → green band → projects (hover opens a banner) → purple band → word band →
   Who is Mireya (photos change every 3 s) → contact form → footer.
-- `/en/motion-design/` 6 videos (preview plays on hover) → one blue page each.
+- `/en/motion-design/` 6 videos (preview plays on hover; on touch screens the card in the middle of the screen plays) → one blue page each.
 - `/en/illustration/` full mosaic + viewer (arrows, Esc, keyboard).
 - `/en/projects/6233-km/`, `/en/projects/pup-o-clock/`.
 - Same under `/es/`. The root `/` always opens English.
