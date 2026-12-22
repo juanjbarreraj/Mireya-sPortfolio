@@ -27,6 +27,11 @@ export const site = {
   // assets-src/media/demoreel.mp4 — the build picks it up automatically.
   demoReel: '/assets/media/demoreel.mp4',
   demoReelPoster: '/assets/img/posters/the-beginning.jpg',
+  // Until the real demo reel exists, the hero plays the short clips in
+  // assets-src/media/hero/ one after another (name order), muted, with a
+  // "demo reel coming soon" tag. Set to false to show the empty slot instead.
+  reelStandIn: true,
+  reelStandInPoster: '/assets/img/posters/hero-standin.webp', // first frame of the first clip
   // About-me photo cycler: every file in assets-src/img/about/ is used,
   // in name order, one new picture every `aboutInterval` ms.
   aboutInterval: 3000,
@@ -36,7 +41,7 @@ export const site = {
 export const ui = {
   en: {
     otherLangLabel: 'ES', otherLangTitle: 'Ver en español',
-    skip: 'Skip to content',
+    skip: 'Skip to content', menu: 'Menu',
     role: 'Art Director / Illustrator / Creative',
     nav: { motion: 'Motion Design', illustration: 'Illustration', projects: 'Projects', about: 'About Me', contact: 'Contact' },
     viewMore: 'View more',
@@ -73,7 +78,7 @@ export const ui = {
   },
   es: {
     otherLangLabel: 'EN', otherLangTitle: 'View in English',
-    skip: 'Saltar al contenido',
+    skip: 'Saltar al contenido', menu: 'Menú',
     role: 'Directora de arte / Ilustradora / Creativa',
     nav: { motion: 'Motion Design', illustration: 'Ilustración', projects: 'Proyectos', about: 'Sobre mí', contact: 'Contacto' },
     viewMore: 'Ver más',

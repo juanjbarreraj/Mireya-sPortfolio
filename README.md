@@ -1,7 +1,8 @@
 # Mireya Rojas Fenoy — Portfolio
 
 Bilingual (EN default / ES) portfolio built from Mireya's "Website Style" PDF.
-Zero dependencies — no `npm install`, ever.
+The deploy has zero dependencies — no `npm install`. GSAP and Lenis are
+minified copies inside the repo (`src/vendor/`).
 
 ```bash
 node build.mjs                      # builds the site into ./dist
@@ -23,6 +24,9 @@ Netlify builds it automatically on every push (`netlify.toml`: build
 | Illustrations (full size / mosaic thumbnails) | `assets-src/img/work/` and `assets-src/img/work/thumbs/` |
 | Logo GIFs, name, dashed lines, favicon | `assets-src/img/brand/` |
 | Templates · styles · interactions | `build.mjs` · `src/styles.css` · `src/site.js` |
+| Motion (intro, curtain, scroll, hover) | `src/motion.css` · `src/motion.js` · libraries in `src/vendor/` |
+| Home hero stand-in clips (until the demo reel exists) | `assets-src/media/hero/` |
+| Image optimizer (run locally after adding images) | `tools/optimize-images.mjs` → `.webp` files + `src/media.json` |
 
 ## Pages
 
