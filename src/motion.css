@@ -23,7 +23,7 @@ html.intro:not(.intro-js) .intro-name i { opacity: 0; }                 /* the s
 .intro-line { width: min(84vw, 620px); height: 9px; overflow: hidden; }
 .intro-line b, .intro-line span { display: block; height: 100%; }
 .intro-line b { overflow: hidden; transform: translateX(-100%); }
-.intro-line span { background: url(img/brand/longline2.PNG) repeat-x left center / 600px 100%; transform: translateX(100%); }
+.intro-line span { background: url(img/brand/longline-tile.webp) repeat-x left center / 568px 100%; transform: translateX(100%); }
 /* safety net: if the script never takes over, the intro fades away by itself */
 html.intro:not(.intro-js) .intro-bg, html.intro:not(.intro-js) .intro-stage { animation: cover-timeout .5s 6s forwards; }
 @keyframes cover-timeout { to { opacity: 0; visibility: hidden; } }

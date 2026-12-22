@@ -102,6 +102,32 @@ if (existsSync(path.join(brand, 'name.PNG'))) {
   nameSlices = { width: W, height: H, letters: runs };
 }
 
+// ---- brand: dashed line as a seamless tile. The drawing starts with a dash and
+//      ends with one, so repeating it as-is shows two dashes almost touching at
+//      every join. The tile drops the last dash and ends on a normal gap.
+//      (styles.css sizes it as 600px × tile width / 800.)
+if (existsSync(path.join(brand, 'longline2.PNG'))) {
+  const src = path.join(brand, 'longline2.PNG'), out = path.join(brand, 'longline-tile.webp');
+  if (!(await fresh(src, out))) {
+    const { data, info } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const W = info.width, H = info.height, on = [];
+    for (let x = 0; x < W; x++) { let a = 0; for (let y = 0; y < H; y++) a = Math.max(a, data[(y * W + x) * 4 + 3]); on.push(a > 40); }
+    const runs = []; let s = 0;
+    for (let x = 1; x <= W; x++) if (x === W || on[x] !== on[s]) { runs.push({ dash: on[s], from: s, len: x - s }); s = x; }
+    const gaps = runs.filter((r) => !r.dash && r.from > 0 && r.from + r.len < W).map((r) => r.len).sort((a, b) => a - b);
+    const gap = gaps[gaps.length >> 1] || 0;
+    const lastDash = runs.filter((r) => r.dash).pop(), lastGap = runs[runs.length - 1].dash ? 0 : runs[runs.length - 1].len;
+    let width = W;
+    if (on[0] && gap && lastGap < gap * 0.6) {
+      const before = runs.filter((r) => !r.dash && r.from < lastDash.from).pop();   // the gap before the last dash
+      width = before ? before.from + gap : W;
+    }
+    await sharp(src).extract({ left: 0, top: 0, width: Math.min(W, width), height: H }).webp({ quality: 90, alphaQuality: 95, effort: 6 }).toFile(out);
+    made++;
+    console.log(`  ${path.relative(IMG, out).padEnd(52)} ${W} px → ${Math.min(W, width)} px wide (seamless)`);
+  }
+}
+
 // ---- width/height manifest (lets the build reserve space → no layout shift)
 const dims = {};
 async function walk(dir) {

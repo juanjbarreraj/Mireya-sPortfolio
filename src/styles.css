@@ -78,8 +78,8 @@ button { font: inherit; color: inherit; }
 .hand-line { height: 9px; margin: 0; overflow: hidden; }
 .hl-win, .hl-in { display: block; height: 100%; }
 .hl-in { position: relative; }
-.hl-a, .hl-b { position: absolute; top: 0; bottom: 0; left: -600px; right: 0; background: repeat-x left center / 600px 100%; }
-.hl-a, .hl-b { background-image: url(img/brand/longline2.PNG); }
+.hl-a, .hl-b { position: absolute; top: 0; bottom: 0; left: -568px; right: 0; background: repeat-x left center / 568px 100%; }
+.hl-a, .hl-b { background-image: url(img/brand/longline-tile.webp); }   /* longline2.PNG minus its last dash, so it repeats without a seam (tools/optimize-images.mjs) */
 .hl-b { scale: 1 -1; opacity: 0; }      /* same drawing, mirrored: swapping the two makes the line wobble */
 .band { height: clamp(26px, 3.6vw, 48px); margin: 0; }
 .band-orange { background: var(--orange); }
@@ -332,6 +332,8 @@ button { font: inherit; color: inherit; }
 .soon-card { position: relative; aspect-ratio: 16 / 7; background: #111 center / cover; display: grid; place-items: center; }
 .soon-card::before { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .45); }
 .soon-card .pill { position: relative; }
+.thanks { min-height: 52vh; display: grid; align-content: center; }
+.thanks .sec-title { justify-content: center; }
 .thanks p { font-size: 1.2rem; }
 
 /* ---------------- responsive ---------------- */

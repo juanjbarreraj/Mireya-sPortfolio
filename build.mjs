@@ -86,10 +86,11 @@ ${home ? introScreen(rel) : ''}<div class="curtain" aria-hidden="true"><i></i><i
 // Runs before the first paint. It only adds classes to <html>:
 //   js      → JavaScript is on (the mobile menu may start closed)
 //   intro   → first visit of this session lands on the home page: play the intro
-//   arrive  → later visits to the home page: the color-band curtain lifts
+//   arrive  → every other page load: the color-band curtain is closed and opens
+//             (not when coming back with the browser's back button)
 // Both overlays have a CSS-only timeout, so the page is never left covered
 // if the rest of the JavaScript fails. Reduced-motion users get neither.
-const headScript = (home) => `(function(d){try{d.className+=' js';var s=sessionStorage,seen=s.getItem('mrf-seen'),n=performance.getEntriesByType('navigation')[0];s.setItem('mrf-seen','1');if(${home ? 'true' : 'false'}&&!matchMedia('(prefers-reduced-motion: reduce)').matches){if(!seen)d.className+=' intro';else if(!n||n.type!=='back_forward')d.className+=' arrive'}}catch(e){}})(document.documentElement)`;
+const headScript = (home) => `(function(d){try{d.className+=' js';var s=sessionStorage,seen=s.getItem('mrf-seen'),n=performance.getEntriesByType('navigation')[0];s.setItem('mrf-seen','1');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){if(${home ? 'true' : 'false'}&&!seen)d.className+=' intro';else if(!n||n.type!=='back_forward')d.className+=' arrive'}}catch(e){}})(document.documentElement)`;
 
 // First-visit intro: Mireya's avatar waves and her hand-written name is
 // "written" letter by letter (each <i> shows one letter of name.webp).
@@ -119,7 +120,7 @@ function socialIcons(cls) {
   return `<div class="${cls}">${items.join('')}</div>`;
 }
 
-// Mireya's dashed line. Her two drawings of it (longline1/2) are stacked and
+// Mireya's dashed line. Two copies of her drawing (one mirrored) are stacked and
 // swapped a few times per second (line boil); the wrappers let the line wipe
 // in and slide sideways with the scroll using transforms only.
 const handLine = () => `<div class="hand-line" aria-hidden="true"><span class="hl-win"><span class="hl-in"><i class="hl-a"></i><i class="hl-b"></i></span></span></div>`;
@@ -350,7 +351,7 @@ function illustrationPage(lang) {
   return page(o, `
 <section class="illu page-top">
   <div class="wrap">
-    <div class="page-head"><a class="back" href="${rel}${lang}/" aria-label="${esc(t.back)}">${ARROW.back('#4FA6DF')}</a><h1 class="sec-title c-blue">${esc(t.illustrationTitle)}</h1></div>
+    <div class="page-head"><a class="back" href="${rel}${lang}/" aria-label="${esc(t.back)}">${ARROW.back('#4FA6DF')}</a><h1 class="sec-title c-blue"><span class="st">${esc(t.illustrationTitle)}</span></h1></div>
     <div class="mosaic" data-gallery>
       ${illustrations.map((it, i) => illuTile(it, i, lang, rel, false)).join('\n')}
     </div>
@@ -364,11 +365,11 @@ function motionPage(lang) {
   return page(o, `
 <section class="motion page-top">
   <div class="wrap">
-    <div class="page-head"><a class="back" href="${rel}${lang}/" aria-label="${esc(t.back)}">${ARROW.back('#FFC21F')}</a><h1 class="sec-title c-yellow">${esc(t.motionTitle)}</h1></div>
+    <div class="page-head"><a class="back" href="${rel}${lang}/" aria-label="${esc(t.back)}">${ARROW.back('#FFC21F')}</a><h1 class="sec-title c-yellow"><span class="st">${esc(t.motionTitle)}</span></h1></div>
     <div class="vgrid">
-      ${motion.map((m) => `<a class="vcard" href="${rel}${lang}/motion-design/${m.slug}/">
+      ${motion.map((m, i) => `<a class="vcard" href="${rel}${lang}/motion-design/${m.slug}/" data-cursor="play">
         <span class="vthumb">
-          <img src="${A(rel, m.poster)}" alt="" loading="lazy">
+          <img src="${A(rel, webp(m.poster))}"${variant(m.poster, '-640') ? ` srcset="${A(rel, variant(m.poster, '-640'))} 640w, ${A(rel, webp(m.poster))} 1280w" sizes="(max-width: 700px) 92vw, (max-width: 1080px) 46vw, 420px"` : ''}${wh(webp(m.poster))} alt="" ${i < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
           ${has(m.preview) ? `<video muted loop playsinline preload="none" data-src="${A(rel, m.preview)}"></video>` : ''}
           <span class="play-big">${ICONS.play}</span>
         </span>
@@ -389,7 +390,7 @@ function motionDetail(lang, m, i) {
     <a class="back light" href="${rel}${lang}/motion-design/" aria-label="${esc(t.back)}">${ARROW.back('#fff')}</a>
     <div class="vd-grid">
       ${playerBlock({ src: m.video, poster: m.poster, rel, t })}
-      <div class="vd-text"><h1>${esc(L.title)}</h1>${paras(L.desc)}</div>
+      <div class="vd-text"><h1><span class="st">${esc(L.title)}</span></h1>${paras(L.desc)}</div>
     </div>
   </div>
 </section>
@@ -406,18 +407,18 @@ function projectPage(lang, p) {
   const imgs = p.images.filter(has);
   const slots = Math.max(0, (p.slots || 0) - imgs.length);
   const grid = imgs.length + slots
-    ? `<div class="pgrid">${imgs.map((s) => `<img src="${A(rel, s)}" alt="${esc(L.title)}" loading="lazy">`).join('')}${'<span class="slot"></span>'.repeat(slots)}</div>` : '';
+    ? `<div class="pgrid">${imgs.map((s) => `<img src="${A(rel, webp(s))}"${wh(webp(s))} alt="${esc(L.title)}" loading="lazy" decoding="async">`).join('')}${'<span class="slot"></span>'.repeat(slots)}</div>` : '';
   return page(o, `
 <section class="project page-top">
   <div class="wrap">
     <div class="page-head center-head">
       <a class="back" href="${rel}${lang}/#projects" aria-label="${esc(t.back)}">${ARROW.back('#FF6BD6')}</a>
-      <h1 class="sec-title c-pink">${esc(L.title)}</h1>
+      <h1 class="sec-title c-pink"><span class="st">${esc(L.title)}</span></h1>
     </div>
     ${L.role ? `<p class="p-role">${esc(L.role)}</p>` : ''}
     ${L.intro ? `<div class="p-intro">${paras(L.intro)}</div>` : ''}
     ${p.comingSoon
-      ? `<div class="soon-card"${has(p.poster) ? ` style="background-image:url('${A(rel, p.poster)}')"` : ''}><span class="pill red huge">${esc(t.comingSoon)}</span></div>`
+      ? `<div class="soon-card"${has(p.poster) ? ` style="background-image:url('${A(rel, webp(p.poster))}')"` : ''}><span class="pill red huge">${esc(t.comingSoon)}</span></div>`
       : playerBlock({ src: p.video, poster: p.poster, rel, t, autoplay: false, cls: 'project-video' })}
     ${L.body ? `<div class="p-body">${paras(L.body)}</div>` : ''}
     ${grid}
@@ -427,7 +428,7 @@ function projectPage(lang, p) {
 
 function thanksPage(lang) {
   const t = ui[lang], rel = '../../', o = { lang, rel, pagePath: 'thanks/', title: `${t.thanksTitle} — ${site.fullName}`, desc: t.thanksBody };
-  return page(o, `<section class="page-top center thanks"><div class="wrap"><h1 class="sec-title c-red">${esc(t.thanksTitle)}</h1><p>${esc(t.thanksBody)}</p><p><a class="pill yellow" href="${rel}${lang}/">${esc(t.backHome)}</a></p></div></section>`);
+  return page(o, `<section class="page-top center thanks"><div class="wrap"><h1 class="sec-title c-red"><span class="st">${esc(t.thanksTitle)}</span></h1><p>${esc(t.thanksBody)}</p><p><a class="pill yellow" href="${rel}${lang}/">${esc(t.backHome)}</a></p></div></section>`);
 }
 
 const notFound = () => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

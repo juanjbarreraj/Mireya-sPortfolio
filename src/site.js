@@ -93,16 +93,39 @@
     }
   }
 
-  /* ---------- motion design grid: preview plays on hover ---------- */
-  $$('.vcard').forEach(function (card) {
-    var v = $('video', card); if (!v || !canHover || reduced) return;
-    card.addEventListener('pointerenter', function () {
-      if (!v.src) v.src = v.dataset.src;
-      v.currentTime = 0;
-      v.play().then(function () { card.classList.add('playing'); }).catch(function () {});
-    });
-    card.addEventListener('pointerleave', function () { v.pause(); card.classList.remove('playing'); });
+  /* ---------- motion design grid: preview plays on hover.
+     Touch screens have no hover: there the card in the middle of the screen plays. ---------- */
+  var cards = $$('.vcard').filter(function (c) { return $('video', c); });
+  var playCard = function (card) {
+    var v = $('video', card);
+    if (!v.src) v.src = v.dataset.src;
+    v.currentTime = 0;
+    v.play().then(function () { card.classList.add('playing'); }).catch(function () {});
+  };
+  var stopCard = function (card) { $('video', card).pause(); card.classList.remove('playing'); };
+  var conn = navigator.connection || {};
+  if (reduced || !cards.length) { /* posters only */ }
+  else if (canHover) cards.forEach(function (card) {
+    card.addEventListener('pointerenter', function () { playCard(card); });
+    card.addEventListener('pointerleave', function () { stopCard(card); });
   });
+  else if ('IntersectionObserver' in window && !conn.saveData && !/2g/.test(conn.effectiveType || '')) {
+    var centred = [], nowPlaying = null;
+    var middle = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var card = e.target.closest('.vcard'), k = centred.indexOf(card);
+        if (e.isIntersecting && k < 0) centred.push(card);
+        if (!e.isIntersecting && k > -1) centred.splice(k, 1);
+      });
+      var next = cards.filter(function (c) { return centred.indexOf(c) > -1; })[0] || null;
+      if (next === nowPlaying) return;
+      if (nowPlaying) stopCard(nowPlaying);
+      nowPlaying = next;
+      if (next) playCard(next);
+    }, { rootMargin: '-44% 0px -44% 0px' });                       // a thin band across the middle of the screen
+    cards.forEach(function (c) { middle.observe($('.vthumb', c)); });
+    window.addEventListener('pagehide', function () { if (nowPlaying) stopCard(nowPlaying); });
+  }
 
   /* ---------- about: a new photo fades in every few seconds ---------- */
   var photos = $('.about-photos');
