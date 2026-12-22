@@ -30,8 +30,8 @@ const ICONS = {
 const ARROW = {
   down: (c) => `<svg class="hand-arrow" viewBox="0 0 70 44" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M3 12C25 1 52 6 58 32"/><path d="M49 26l9 8 5-10"/></svg>`,
   downLeft: (c) => `<svg class="hand-arrow" viewBox="0 0 60 50" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M56 6C34 2 14 12 10 40"/><path d="M3 31l7 10 9-8"/></svg>`,
-  up: (c) => `<svg class="hand-arrow up" viewBox="0 0 44 110" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 104C16 76 30 44 22 9"/><path d="M11 22 22 7l11 14"/></svg>`,
-  loop: (c) => `<svg class="hand-arrow loop" viewBox="0 0 460 80" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 54C40 20 80 10 110 30s40 40 70 20c16-12 10-34-4-30-16 6-2 46 30 48 40 2 50-50 110-40 30 6 40 30 60 28 18-2 18-26 6-28-14-2-14 28 6 34 18 6 40-4 60-12"/><path d="M436 60l14 -6-8 14"/></svg>`,
+  up: (c) => `<svg class="hand-arrow up" viewBox="0 0 44 110" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 106C34 86 39 46 21 10"/><path d="M15 24 20.5 8.5 32 20"/></svg>`,
+  loop: (c) => `<svg class="hand-arrow loop" viewBox="0 0 470 80" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><defs><marker id="loop-head" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="7" markerHeight="7" orient="auto" markerUnits="strokeWidth"><path d="M1 1.5 10 6 1 10.5" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><path marker-end="url(#loop-head)" d="M4 54C40 20 80 10 110 30s40 40 70 20c16-12 10-34-4-30-16 6-2 46 30 48 40 2 50-50 110-40 30 6 40 30 60 28 18-2 18-26 6-28-14-2-14 28 6 34 18 6 40-4 60-12"/></svg>`,
   back: (c) => `<svg viewBox="0 0 60 24" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M56 13C40 10 22 12 6 12"/><path d="M15 3 5 12l10 9"/></svg>`,
   next: (c) => `<svg viewBox="0 0 60 24" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M4 11c16 3 34 1 50 1"/><path d="M45 3l10 9-10 9"/></svg>`,
 };
@@ -226,8 +226,10 @@ ${band('green')}
       ${projects.map((p) => `<a class="banner" href="${rel}${lang}/projects/${p.slug}/"${has(p.banner) ? ` style="background-image:url('${A(rel, p.banner)}')"` : ''}>
         <span class="banner-in">
           <span class="b-title">${esc(p[lang].title)}</span>
-          ${p[lang].role ? `<span class="b-role">${esc(p[lang].role)}</span>` : ''}
-          ${p.comingSoon ? `<span class="pill red soon-pill">${esc(t.comingSoon)}</span>` : ''}
+          ${p[lang].role || p.comingSoon ? `<span class="b-extra"><span>
+            ${p[lang].role ? `<span class="b-role">${esc(p[lang].role)}</span>` : ''}
+            ${p.comingSoon ? `<span class="pill red soon-pill">${esc(t.comingSoon)}</span>` : ''}
+          </span></span>` : ''}
         </span>
       </a>`).join('\n')}
     </div>

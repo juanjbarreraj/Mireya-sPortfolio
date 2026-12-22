@@ -13,7 +13,7 @@
 export const site = {
   name: 'Mireya Rojas',
   fullName: 'Mireya Rojas Fenoy',
-  domain: 'https://portfolioworkinprogress.netlify.app', // change when she gets her own domain
+  domain: 'https://mireyasportfolioworkinprogress.netlify.app', // change when she gets her own domain
   defaultLang: 'en',
   langs: ['en', 'es'],
   themeColor: '#FF1744',
